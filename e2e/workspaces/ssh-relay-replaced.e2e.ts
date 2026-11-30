@@ -35,6 +35,7 @@ afterEach(cleanUpAfterTest);
 const current = compileRelayForThisMachine();
 const earlier = compileRelayForThisMachine({ builtFrom: "built-before-the-update" });
 const compiled = current !== undefined && earlier !== undefined;
+const binaries = { current: current ?? "", earlier: earlier ?? "" };
 
 test.skipIf(!compiled)(
   "a relay left running while a newer build of the same version is installed can still start an agent",
@@ -42,9 +43,9 @@ test.skipIf(!compiled)(
     // ********************************************************************
     // ** GIVEN a host whose relay of an earlier build is working on a session, with its adapters downloaded
     // ********************************************************************
-    const { host, user } = await startAppWithSshHost({ relayBinary: current ?? "" });
+    const { host, user } = await startAppWithSshHost({ relayBinary: binaries.current });
     await adaptersAreInstalledOn(host);
-    const old = await startCompiledRelayOnHost(host, earlier ?? "");
+    const old = await startCompiledRelayOnHost(host, binaries.earlier);
     await old.startsWorkingSession();
 
     // ********************************************************************
@@ -62,15 +63,16 @@ test.skipIf(!compiled)(
 );
 
 test.skipIf(!compiled)(
-  "Check and repair of a relay whose file was replaced says it must be restarted, and Restart relay makes the agents start",
+  "Check and repair of a relay whose file was removed says it must be restarted, not that a download failed",
   async () => {
     // ********************************************************************
     // ** GIVEN a connected host whose relay runs from a file that was then removed
     // ********************************************************************
-    const { host, user } = await startAppWithSshHost({ relayBinary: current ?? "" });
+    const { host, user } = await startAppWithSshHost({ relayBinary: binaries.current });
     await adaptersAreInstalledOn(host);
-    const old = await startCompiledRelayOnHost(host, current ?? "");
+    const old = await startCompiledRelayOnHost(host, binaries.current);
     const workspace = await user.addsTheHost();
+    // AND the workspace is connected, then the file of the relay is removed
     expectWorkspaceToBe(workspace, "connected");
     await programFileIsRemoved(old);
 
@@ -92,9 +94,9 @@ test.skipIf(!compiled)("Restart relay recovers a relay whose file was removed", 
   // ********************************************************************
   // ** GIVEN a connected host whose relay runs from a file that was then removed
   // ********************************************************************
-  const { app, host, user } = await startAppWithSshHost({ relayBinary: current ?? "" });
+  const { app, host, user } = await startAppWithSshHost({ relayBinary: binaries.current });
   await adaptersAreInstalledOn(host);
-  const old = await startCompiledRelayOnHost(host, current ?? "");
+  const old = await startCompiledRelayOnHost(host, binaries.current);
   const workspace = await user.addsTheHost();
   await programFileIsRemoved(old);
 
@@ -118,9 +120,9 @@ test.skipIf(!compiled)(
     // ********************************************************************
     // ** GIVEN a host whose idle relay runs from a file that was then removed
     // ********************************************************************
-    const { host, user } = await startAppWithSshHost({ relayBinary: current ?? "" });
+    const { host, user } = await startAppWithSshHost({ relayBinary: binaries.current });
     await adaptersAreInstalledOn(host);
-    const old = await startCompiledRelayOnHost(host, current ?? "");
+    const old = await startCompiledRelayOnHost(host, binaries.current);
     await programFileIsRemoved(old);
 
     // ********************************************************************
@@ -167,8 +169,8 @@ test.skipIf(!compiled)(
     // ********************************************************************
     // ** GIVEN a host with a working relay of an earlier build, and the file of an earlier release
     // ********************************************************************
-    const { host, user } = await startAppWithSshHost({ relayBinary: current ?? "" });
-    const old = await startCompiledRelayOnHost(host, earlier ?? "");
+    const { host, user } = await startAppWithSshHost({ relayBinary: binaries.current });
+    const old = await startCompiledRelayOnHost(host, binaries.earlier);
     await old.startsWorkingSession();
     const unused = await anUnusedOlderReleaseIsOnTheHost(host);
 
