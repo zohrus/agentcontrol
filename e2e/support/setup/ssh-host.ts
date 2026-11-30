@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SshSettings } from "@agentcontrol/app";
+import { VERSION } from "@agentcontrol/protocol";
 import { onTestEnd } from "./cleanup.ts";
 import { createLocalRepo } from "./local-repo.ts";
 import { createMockAgent, type MockAgent } from "./mock-agent-script.ts";
@@ -9,7 +10,6 @@ import { type SshNetwork, startSshNetwork } from "./ssh-network.ts";
 import { type SshHostOptions, writeLoginShellWithAgent } from "./ssh-host-options.ts";
 import { writeRelayBinary } from "./ssh-relay-binary.ts";
 import { placeOfRelayOn, relayFoldersOn } from "./ssh-relay-place.ts";
-import { VERSION } from "@agentcontrol/protocol";
 import { startSshd } from "./ssh-sshd.ts";
 import { relayBinaryOf, writeBuiltRelayFolder } from "./ssh-built-relay-folder.ts";
 

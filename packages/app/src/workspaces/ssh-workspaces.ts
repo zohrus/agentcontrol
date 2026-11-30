@@ -121,10 +121,13 @@ async function remove(context: Context, id: string): Promise<WorkspaceInfo> {
 
 async function restartRelay(context: Context, id: string): Promise<WorkspaceInfo> {
   const target = targetOf(context, id);
-  // The relay is stopped by running its binary, so the file must be there: put it back if it is gone.
   const { relayBinaryFor } = context.settings;
-  await installOn({ target, machine: await target.inspect(), relayBinaryFor, ignoreStale: true });
-  await target.stopRelay();
+  // The relay is stopped by running its binary: when that file is gone, put it back and try again.
+  await target.stopRelay().catch(async () => {
+    const machine = await target.inspect();
+    await installOn({ target, machine, relayBinaryFor, ignoreStale: true });
+    await target.stopRelay();
+  });
   entryOf(context, id).sync.retryNow();
   return infoNow(context, id);
 }

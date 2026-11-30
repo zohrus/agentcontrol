@@ -34,8 +34,9 @@ Reproduced with a compiled relay of an earlier build left working on the host wh
   host with only the old `relay/<version>/` layout is handled the same way: the new file is installed beside it,
   the old relay is replaced as any stale one when idle (and its folder removed on the next connection), or left
   running with its folder when busy.
-- **Restart relay puts the file back first.** `stopRelay` runs the installed binary's `stop` (by pid from the data
-  folder), so Restart relay installs the file again when it is gone, then stops the daemon, whatever its own file looks like.
+- **Restart relay works when the file is gone.** `stopRelay` runs the installed binary's `stop` (by pid from the data
+  folder), whatever the daemon's own file looks like. When that binary is missing, Restart relay installs it again and
+  stops the daemon with it.
 - **A relay whose own file is gone says so.** `agents/own-program.ts`: when `process.execPath` no longer exists, starting
   an adapter fails with "The relay on this workspace was updated while it was running and must be restarted. Use
   Restart relay." before anything is spawned, so the "not downloaded ... internet connection" text is left for installs
@@ -46,6 +47,9 @@ Reproduced with a compiled relay of an earlier build left working on the host wh
 
 ## Not done
 
+- Two apps with different builds that use the same host replace each other's relay anyway; the folder cleanup of
+  one can remove a folder the other has just installed and not started yet (it installs it again on its next
+  connection). No lock or grace period.
 - A relay that runs on this Mac and whose file is replaced by an update at the same path keeps working (the path
   exists and holds the new file); the same-build check applies as before. Only a removed path is detected.
 - Not tried on the real host of the report; only against a private sshd with compiled relays.

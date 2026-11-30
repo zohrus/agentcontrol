@@ -13,7 +13,8 @@ function cleanupScript(options: { root: string; dataDir: string; keep: string })
     `relays=${remoteWord(`${root}/relay`)}`,
     `pid=$(cat ${remoteWord(`${dataDir}/relay.pid`)} 2>/dev/null)`,
     "inuse=",
-    'if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then',
+    // A process of another user cannot be signalled, but it exists: it counts as running.
+    'if [ -n "$pid" ] && { kill -0 "$pid" 2>/dev/null || [ -e "/proc/$pid" ]; }; then',
     '  inuse=$(readlink "/proc/$pid/exe" 2>/dev/null) || exit 0',
     "fi",
     'for dir in "$relays"/*/; do',
