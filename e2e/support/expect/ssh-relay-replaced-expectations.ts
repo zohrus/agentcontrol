@@ -1,4 +1,4 @@
-import { access, readlink } from "node:fs/promises";
+import { access, readlink, realpath } from "node:fs/promises";
 import type { CheckStep } from "@agentcontrol/sdk";
 import { eventually } from "../setup/eventually.ts";
 import type { SshHost } from "../setup/ssh-host.ts";
@@ -74,8 +74,9 @@ function isRunning(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    // A process of another user cannot be signalled, but it still runs.
+    return (error as NodeJS.ErrnoException).code === "EPERM";
   }
 }
 
@@ -96,7 +97,8 @@ export async function expectHostRelayToRunFromTheAppsFolder(host: SshHost): Prom
       const pid = await host.relayPid();
       const link = pid === undefined ? "" : `/proc/${String(pid)}/exe`;
       const exe = await readlink(link).catch(() => "nothing");
-      return exe === host.installedRelay ? undefined : `it runs from ${exe}`;
+      const wanted = await realpath(host.installedRelay).catch(() => host.installedRelay);
+      return exe === wanted ? undefined : `it runs from ${exe}`;
     },
     30_000,
   );
