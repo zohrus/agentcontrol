@@ -17,12 +17,13 @@ import {
   expectHostRelayToHaveBeenReplaced,
 } from "../support/expect/ssh-host-expectations.ts";
 import { cleanUpAfterTest } from "../support/setup/cleanup.ts";
-import { compileRelayForThisMachine } from "../support/setup/compiled-relay.ts";
+import { compileCurrentAndEarlierRelay } from "../support/setup/compiled-relay.ts";
 import {
   adaptersAreInstalledOn,
   programFileIsRemoved,
   startCompiledRelayOnHost,
 } from "../support/setup/ssh-compiled-relay.ts";
+import { startAppWithHostRunningABusyOlderRelay } from "../support/setup/ssh-busy-older-relay.ts";
 import { startOldRelayOnHost } from "../support/setup/ssh-old-relay.ts";
 import { anUnusedOlderReleaseIsOnTheHost } from "../support/setup/ssh-relay-folders.ts";
 import { startAppWithSshHost } from "../support/setup/start-app-with-ssh-host.ts";
@@ -31,11 +32,7 @@ import { startAppWithSshHost } from "../support/setup/start-app-with-ssh-host.ts
 setDefaultTimeout(90_000);
 afterEach(cleanUpAfterTest);
 
-/** The relay this app is built with, and one built before an update of the same version. */
-const current = compileRelayForThisMachine();
-const earlier = compileRelayForThisMachine({ builtFrom: "built-before-the-update" });
-const compiled = current !== undefined && earlier !== undefined;
-const binaries = { current: current ?? "", earlier: earlier ?? "" };
+const { compiled, binaries } = compileCurrentAndEarlierRelay();
 
 test.skipIf(!compiled)(
   "a relay left running while a newer build of the same version is installed can still start an agent",
@@ -43,10 +40,7 @@ test.skipIf(!compiled)(
     // ********************************************************************
     // ** GIVEN a host whose relay of an earlier build is working on a session, with its adapters downloaded
     // ********************************************************************
-    const { host, user } = await startAppWithSshHost({ relayBinary: binaries.current });
-    await adaptersAreInstalledOn(host);
-    const old = await startCompiledRelayOnHost(host, binaries.earlier);
-    await old.startsWorkingSession();
+    const { user, old } = await startAppWithHostRunningABusyOlderRelay(binaries);
 
     // ********************************************************************
     // ** WHEN the user adds the host, so the app installs its newer relay and leaves the busy one running

@@ -6,6 +6,20 @@ import { buildIdentity } from "@agentcontrol/protocol/build-id";
 const relayMain = join(import.meta.dir, "../../../packages/relay/src/main.ts");
 
 /**
+ * The relay this app is built with and one built before an update of the same version, both
+ * compiled; `compiled` is false (and the paths empty) when this machine cannot compile.
+ */
+export function compileCurrentAndEarlierRelay(): {
+  compiled: boolean;
+  binaries: { current: string; earlier: string };
+} {
+  const current = compileRelayForThisMachine();
+  const earlier = compileRelayForThisMachine({ builtFrom: "built-before-the-update" });
+  const compiled = current !== undefined && earlier !== undefined;
+  return { compiled, binaries: { current: current ?? "", earlier: earlier ?? "" } };
+}
+
+/**
  * Compiles the relay into a single executable for this machine's own system and CPU (the ssh host
  * in tests is this machine), as `bun run build` does for a release. `builtFrom` is the build it
  * says it was made from, to look like an earlier release (the app's own build by default).

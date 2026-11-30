@@ -102,3 +102,14 @@ function relayOf(parts: {
 export async function programFileIsRemoved(relay: { program: string }): Promise<void> {
   await rm(relay.program);
 }
+
+/** A host with its adapters downloaded and a relay of `binary` working on a session. */
+export async function startBusyCompiledRelayOnHost(
+  host: SshHost,
+  binary: string,
+): Promise<CompiledRelay> {
+  await adaptersAreInstalledOn(host);
+  const relay = await startCompiledRelayOnHost(host, binary);
+  await relay.startsWorkingSession();
+  return relay;
+}

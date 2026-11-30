@@ -1,6 +1,7 @@
-import { access } from "node:fs/promises";
+import { access, readlink } from "node:fs/promises";
 import type { CheckStep } from "@agentcontrol/sdk";
 import { eventually } from "../setup/eventually.ts";
+import type { SshHost } from "../setup/ssh-host.ts";
 
 const existsAt = (path: string): Promise<boolean> =>
   access(path).then(
@@ -67,4 +68,36 @@ export async function expectFolderToBeOnHost(folder: string): Promise<void> {
   if (!(await existsAt(folder))) {
     throw new Error(`expected the folder ${folder} to be on the host, but it is gone`);
   }
+}
+
+function isRunning(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The relay that was running before is gone: its process no longer exists. */
+export async function expectOldRelayToBeGone(old: { pid: number }): Promise<void> {
+  await eventually(
+    `expected the old relay (pid ${String(old.pid)}) to be gone from the host`,
+    () => Promise.resolve(isRunning(old.pid) ? "its process still runs" : undefined),
+    30_000,
+  );
+}
+
+/** The relay running on the host runs from the program file in the app's own folder. */
+export async function expectHostRelayToRunFromTheAppsFolder(host: SshHost): Promise<void> {
+  await eventually(
+    `expected the host's relay to run from ${host.installedRelay}`,
+    async () => {
+      const pid = await host.relayPid();
+      const link = pid === undefined ? "" : `/proc/${String(pid)}/exe`;
+      const exe = await readlink(link).catch(() => "nothing");
+      return exe === host.installedRelay ? undefined : `it runs from ${exe}`;
+    },
+    30_000,
+  );
 }
