@@ -2,6 +2,7 @@ import type { AgentKind } from "@agentcontrol/protocol";
 import { ADAPTERS, adaptersRoot, downloading, needsDownload } from "./adapters.ts";
 import { installedAdapterEntry } from "./install.ts";
 import { launchAdapter } from "./launcher.ts";
+import { requireOwnProgram } from "./own-program.ts";
 import type { Timed } from "../steps/index.ts";
 import type { HostEnv } from "./types.ts";
 
@@ -47,6 +48,7 @@ export async function launchFor(call: {
   if (override) return { command: parseArgv(variable, override), env: {} };
   const adapter = ADAPTERS[kind];
   if (adapter === undefined) return undefined;
+  requireOwnProgram();
   // Only the first use downloads: that is the step worth showing, and timing.
   const install = () => installedAdapterEntry({ adapter, env });
   const download = {

@@ -38,9 +38,10 @@ export interface WorkspaceTarget {
   /** OS, CPU architecture, free disk and git of the target. Rejects with the reason it is unreachable. */
   inspect(): Promise<HostInfo>;
   /**
-   * Copies the relay binary at `binaryPath` (this app's build, for the target's OS and CPU) to its
-   * versioned place on the target. Does nothing when an identical file is already there, so a
-   * binary left by an earlier build of the same version is replaced.
+   * Copies the relay binary at `binaryPath` (this app's build, for the target's OS and CPU) to a
+   * place on the target named after its version and contents, which `bridgeCommand` then runs.
+   * Does nothing when that exact file is already there. A file of another build is never replaced
+   * (a relay still running from it needs it), and folders no running relay uses are removed.
    */
   install(binaryPath: string): Promise<{ installed: boolean }>;
   /** Makes a TCP port of the target reachable on 127.0.0.1 here (ssh -L); local returns the same port. */

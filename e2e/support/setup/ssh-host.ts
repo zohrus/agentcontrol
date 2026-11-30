@@ -1,4 +1,3 @@
-import { VERSION } from "@agentcontrol/protocol";
 import { mkdir, mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +8,8 @@ import { createMockAgent, type MockAgent } from "./mock-agent-script.ts";
 import { type SshNetwork, startSshNetwork } from "./ssh-network.ts";
 import { type SshHostOptions, writeLoginShellWithAgent } from "./ssh-host-options.ts";
 import { writeRelayBinary } from "./ssh-relay-binary.ts";
+import { placeOfRelayOn, relayFoldersOn } from "./ssh-relay-place.ts";
+import { VERSION } from "@agentcontrol/protocol";
 import { startSshd } from "./ssh-sshd.ts";
 import { relayBinaryOf, writeBuiltRelayFolder } from "./ssh-built-relay-folder.ts";
 
@@ -35,6 +36,10 @@ export interface SshHost {
   readonly relayDataDir: string;
   /** Where the relay of the app's version is installed on the host. */
   readonly installedRelay: string;
+  /** The folder of relay builds on the host: one folder per build. */
+  readonly relayFolders: string;
+  /** Where an app that named the folder after the version alone kept its relay. */
+  readonly olderLayoutFolder: string;
   /** The `dist/` folder of the source checkout the app runs from, when the test has one. */
   readonly dist: string | undefined;
   /** The file the app installs from: the relay that runs this checkout's code. */
@@ -156,7 +161,9 @@ async function hostOf(parts: Parts): Promise<SshHost> {
     relayDataDir,
     releaseFile,
     ...hostAgentOf({ mockAgent: side.mockAgent, releaseFile }),
-    installedRelay: join(side.remoteRoot, "relay", VERSION, "agentcontrol-relay"),
+    installedRelay: await placeOfRelayOn(side.remoteRoot, options.relayBinary ?? side.built),
+    relayFolders: relayFoldersOn(side.remoteRoot),
+    olderLayoutFolder: join(relayFoldersOn(side.remoteRoot), VERSION),
     dist,
     builtRelay: side.built,
     appSettings: {

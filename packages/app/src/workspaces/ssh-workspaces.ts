@@ -6,7 +6,7 @@ import { reported, reporterFor } from "./progress.ts";
 import { checkSshWorkspace, hostSteps, relayStepOf } from "./ssh-check.ts";
 import type { createRegistry, Entry } from "./registry.ts";
 import { infoOf } from "./registry.ts";
-import { replaceOldRelay, sshConnector } from "./ssh-connect.ts";
+import { installOn, replaceOldRelay, sshConnector } from "./ssh-connect.ts";
 import type { SshSettings, Workspaces } from "./types.ts";
 
 type Registry = ReturnType<typeof createRegistry>;
@@ -120,7 +120,11 @@ async function remove(context: Context, id: string): Promise<WorkspaceInfo> {
 }
 
 async function restartRelay(context: Context, id: string): Promise<WorkspaceInfo> {
-  await targetOf(context, id).stopRelay();
+  const target = targetOf(context, id);
+  // The relay is stopped by running its binary, so the file must be there: put it back if it is gone.
+  const { relayBinaryFor } = context.settings;
+  await installOn({ target, machine: await target.inspect(), relayBinaryFor, ignoreStale: true });
+  await target.stopRelay();
   entryOf(context, id).sync.retryNow();
   return infoNow(context, id);
 }

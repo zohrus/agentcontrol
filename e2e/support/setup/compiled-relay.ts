@@ -7,10 +7,13 @@ const relayMain = join(import.meta.dir, "../../../packages/relay/src/main.ts");
 
 /**
  * Compiles the relay into a single executable for this machine's own system and CPU (the ssh host
- * in tests is this machine), as `bun run build` does for a release. Undefined, with the reason
- * printed, when the compiler cannot run here.
+ * in tests is this machine), as `bun run build` does for a release. `builtFrom` is the build it
+ * says it was made from, to look like an earlier release (the app's own build by default).
+ * Undefined, with the reason printed, when the compiler cannot run here.
  */
-export function compileRelayForThisMachine(): string | undefined {
+export function compileRelayForThisMachine(
+  options: { builtFrom?: string } = {},
+): string | undefined {
   const folder = mkdtempSync(join(tmpdir(), "agentcontrol-compiled-relay-"));
   process.on("exit", () => {
     rmSync(folder, { recursive: true, force: true });
@@ -24,7 +27,7 @@ export function compileRelayForThisMachine(): string | undefined {
     `--target=${target}`,
     // As the release build does: the binary says which code it was built from.
     "--define",
-    `AGENTCONTROL_BUILD_ID=${JSON.stringify(buildIdentity())}`,
+    `AGENTCONTROL_BUILD_ID=${JSON.stringify(options.builtFrom ?? buildIdentity())}`,
     relayMain,
     "--outfile",
     outfile,

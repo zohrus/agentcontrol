@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { RelayName, type SessionId, VERSION } from "@agentcontrol/protocol";
 import { onTestEnd } from "./cleanup.ts";
 import { eventually } from "./eventually.ts";
@@ -33,7 +33,7 @@ export interface OldRelayIdentity {
  * file is there a moment before the daemon listens on it, so the file is not proof: only a
  * connection that is accepted is.
  */
-async function connectToDaemon(host: SshHost): Promise<RelayClient> {
+export async function connectToDaemon(host: SshHost): Promise<RelayClient> {
   const socket = join(host.relayDataDir, "relay.sock");
   await eventually("expected the old relay to start", async () => {
     const probe = existsSync(socket) ? await tryConnect(socket) : undefined;
@@ -67,7 +67,7 @@ async function runDaemonOf(host: SshHost, identity: OldRelayIdentity) {
 export async function leaveAnOlderBuildInstalledOn(host: SshHost): Promise<void> {
   const { home, mockAgent, installedRelay: path } = host;
   const spec = { path, home, mockAgentScript: mockAgent.scriptPath, version: VERSION };
-  await mkdir(join(host.remoteRoot, "relay", VERSION), { recursive: true });
+  await mkdir(dirname(path), { recursive: true });
   await writeRelayBinary({ ...spec, buildId: "built-before-the-update" });
 }
 

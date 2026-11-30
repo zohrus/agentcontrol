@@ -29,6 +29,13 @@ function hashOfSource(): string {
 }
 
 /**
+ * Added to the build a relay reports once the program file it runs from was replaced or removed
+ * under it (it can then start nothing with its own executable). It makes the build differ from
+ * every app's own, so an idle relay in this state is replaced like any stale one.
+ */
+export const PROGRAM_GONE_SUFFIX = "+program-gone";
+
+/**
  * Identifies the code the relay runs, which a version number cannot: the same version covers every
  * commit until the next release. A compiled binary carries the hash of the source it was built from;
  * running from source it is hashed on every call (about 20 ms), so an app that is still running

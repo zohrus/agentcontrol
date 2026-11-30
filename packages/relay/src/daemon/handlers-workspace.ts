@@ -1,5 +1,6 @@
 import { RelayName as N } from "@agentcontrol/protocol";
-import { availableAgents, type HostEnv } from "../agents/index.ts";
+import { PROGRAM_GONE_SUFFIX } from "@agentcontrol/protocol/build-id";
+import { availableAgents, type HostEnv, ownProgramGone } from "../agents/index.ts";
 import { checkWorkspace, type RepoStore } from "../repos/index.ts";
 import type { Handlers } from "../rpc/index.ts";
 
@@ -23,7 +24,7 @@ export function workspaceHandlers(call: {
     [N.hello]: () =>
       Promise.resolve({
         relayVersion,
-        buildId,
+        buildId: ownProgramGone() ? `${buildId}${PROGRAM_GONE_SUFFIX}` : buildId,
         normaliserVersion,
         agents: availableAgents(env),
       }),
