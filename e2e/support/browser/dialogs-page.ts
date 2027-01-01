@@ -12,11 +12,25 @@ export type NewSession = { repoPath: string; agent: string; prompt: string; base
 const repositoryField = (page: Page) =>
   dialogOf(page).getByRole("combobox", { name: /^Repository/ });
 
-/** Picks "Add folder" and waits until the app has the repository: the list then closes with it selected. */
+/**
+ * Types the folder into the repository field. The list is opened first: a repository the app
+ * knows already fills the field, and typing the same text again would change nothing.
+ */
+async function typesRepositoryFolder(page: Page, folder: string): Promise<void> {
+  await repositoryField(page).click();
+  await repositoryField(page).fill(folder);
+}
+
+/**
+ * Picks the row whose path is the folder typed in the field (the "Add folder" row, or the
+ * repository's own row when the app knows it already) and waits until the list closes with it selected.
+ */
 async function addsTheRepository(page: Page): Promise<void> {
-  await dialogOf(page)
-    .getByRole("option", { name: /^Add folder/ })
-    .click();
+  const typed = await repositoryField(page).inputValue();
+  const row = dialogOf(page)
+    .getByRole("option")
+    .filter({ has: page.getByText(typed, { exact: true }) });
+  await row.first().click();
   await dialogOf(page)
     .getByRole("combobox", { name: /^Repository/, expanded: false })
     .waitFor();
@@ -42,7 +56,7 @@ function newSessionForm(page: Page) {
     opensNewSession: () => page.getByRole("button", { name: "New session", exact: true }).click(),
     choosesWorkspace: (label: string) =>
       dialog.getByRole("combobox", { name: /^Workspace/ }).selectOption({ label }),
-    typesRepositoryFolder: (folder: string) => repositoryField(page).fill(folder),
+    typesRepositoryFolder: (folder: string) => typesRepositoryFolder(page, folder),
     addsTheRepository: () => addsTheRepository(page),
     choosesAgent: (agent: string) =>
       dialog.getByRole("combobox", { name: /^Agent/ }).selectOption({ label: agent }),
