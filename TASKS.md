@@ -247,3 +247,11 @@ Landed: see `docs/decisions/2026-11-25-stream-stability.md`. Still open:
 - [ ] `ModifyChat` still builds its items from scratch on each change (`buildViewItems`); give it `useViewItems` when the Modify stream is made fluid too.
 - [ ] Header follow-ups (27 Nov 2026): the editor (Monaco) and terminal (xterm) still use their own font stacks, not JetBrains Mono; after an archive the view moves to the next session in flat order, not the grouped list order; the cost slot is too narrow for the "tokens" text shown when an agent reports no cost; a blocked archive (uncommitted changes) makes the session vanish briefly before the warning opens.
 - [ ] Two apps with different builds that share one SSH host can delete each other's freshly installed relay folder (no lock or grace period in the cleanup); on macOS a relay binary replaced in place is not detected, only a removed one (30 Nov 2026).
+
+## Repository discovery and picker (1 Jan 2027)
+- [ ] Extra scan roots in the config (today the roots are fixed in `packages/relay/src/repos/discover.ts`).
+- [ ] Order known repos by latest use: the protocol has no `lastUsedAt`, so they show newest-added first.
+- [ ] Cache discovery per workspace; add a per-read timeout (the 3 s budget is checked between folder reads only).
+- [ ] A known repo reached through a symlinked or differently cased parent can show twice (`known` compares paths).
+- [ ] Decide whether Desktop and Documents/GitHub should be opt-in (opening them can raise a macOS privacy prompt once).
+- [ ] The case-insensitive root test cannot reproduce the duplicate on a case-sensitive disk; check on a Mac. The double-pick test was not confirmed to fail without its fix.
