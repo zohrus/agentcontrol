@@ -51,6 +51,9 @@ address in your browser the first time. Set `AGENTCONTROL_NO_OPEN=1` to stop it 
 
 If the port is taken, `bun dev` says so and exits. Pick another: `bun dev --port 4748`.
 
+To always run the latest `main`, use `scripts/follow-main.sh` instead of `bun dev`: it checks origin
+every 10 seconds and restarts the app when a new commit lands (extra arguments go to `bun dev`).
+
 To try it without any key, point the "Mock agent" at the scripted test agent before starting:
 
 ```sh
