@@ -125,3 +125,44 @@ test("a repository can be added by a path that starts with the home folder's sho
   // ********************************************************************
   expectRepositoryRegisteredAt(added, repo);
 });
+
+test("a repository whose folder is named like build output is still found, and its neighbours are not searched", async () => {
+  // ********************************************************************
+  // ** GIVEN a repository called build and a build folder that only holds a copy of one
+  // ********************************************************************
+  const app = await startAppWithLocalWorkspace();
+  await homeHasAFolderThatLooksLikeARepo(app.homeDir, "code/build");
+  await homeHasAFolderThatLooksLikeARepo(app.homeDir, "code/vendor/copy");
+
+  // ********************************************************************
+  // ** WHEN the user looks for repositories
+  // ********************************************************************
+  const found = await app.user.looksForRepos();
+
+  // ********************************************************************
+  // ** THEN the repository named build is found and the copy inside vendor is not
+  // ********************************************************************
+  expectExactlyTheseRepositoriesFound(found, { home: app.homeDir, repos: ["code/build"] });
+});
+
+test("a usual place is searched once, whatever the spelling of its name", async () => {
+  // ********************************************************************
+  // ** GIVEN a home folder with repositories under both code and Code
+  // ********************************************************************
+  const app = await startAppWithLocalWorkspace();
+  await homeHasAFolderThatLooksLikeARepo(app.homeDir, "code/one");
+  await homeHasAFolderThatLooksLikeARepo(app.homeDir, "Code/two");
+
+  // ********************************************************************
+  // ** WHEN the user looks for repositories
+  // ********************************************************************
+  const found = await app.user.looksForRepos();
+
+  // ********************************************************************
+  // ** THEN each repository is listed exactly once
+  // ********************************************************************
+  expectExactlyTheseRepositoriesFound(found, {
+    home: app.homeDir,
+    repos: ["code/one", "Code/two"],
+  });
+});

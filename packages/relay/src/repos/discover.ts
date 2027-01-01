@@ -58,17 +58,21 @@ const SKIPPED = new Set([
   ".cache",
   ".npm",
   ".bun",
-  "dist",
-  "build",
-  "target",
-  "vendor",
 ]);
+/** Folders that hold build output: never searched, but a repository with such a name is found. */
+const REPO_ONLY = new Set(["dist", "build", "target", "vendor"]);
 
-type Work = { dir: string; depth: number; max: number };
+type Work = { dir: string; depth: number; max: number; repoOnly?: boolean };
 
-/** The folders to start from: each usual place (deep), and the home folder itself (one level). */
-function startsOf(home: string): Work[] {
-  const places = ROOTS.map((name) => ({ dir: join(home, name), depth: 0, max: DEEP }));
+/**
+ * The folders to start from: each usual place that is there (deep), and the home folder itself
+ * (one level). A place counts only when the home folder lists it with that very spelling, so
+ * `code` and `Code` are one folder on a disk that ignores case, not two.
+ */
+async function startsOf(fs: DiscoverFs, home: string): Promise<Work[]> {
+  const names = new Set((await fs.list(home)).map((entry) => entry.name));
+  const there = ROOTS.filter((root) => names.has(root.split("/")[0] ?? root));
+  const places = there.map((name) => ({ dir: join(home, name), depth: 0, max: DEEP }));
   return [{ dir: home, depth: 0, max: 1 }, ...places];
 }
 
@@ -82,7 +86,7 @@ const isWorthEntering = (entry: Entry): boolean =>
 async function look(fs: DiscoverFs, work: Work): Promise<{ repo: boolean; next: Work[] }> {
   const entries = await fs.list(work.dir);
   if (work.depth > 0 && isRepoFolder(entries)) return { repo: true, next: [] };
-  if (work.depth >= work.max) return { repo: false, next: [] };
+  if (work.depth >= work.max || work.repoOnly) return { repo: false, next: [] };
   const deeper = entries.filter(isWorthEntering);
   return {
     repo: false,
@@ -90,6 +94,7 @@ async function look(fs: DiscoverFs, work: Work): Promise<{ repo: boolean; next: 
       ...work,
       dir: join(work.dir, entry.name),
       depth: work.depth + 1,
+      repoOnly: REPO_ONLY.has(entry.name),
     })),
   };
 }
@@ -98,7 +103,7 @@ async function look(fs: DiscoverFs, work: Work): Promise<{ repo: boolean; next: 
 async function walk(call: DiscoverCall): Promise<{ paths: Set<string>; truncated: boolean }> {
   const { fs, home, now, budgetMs, cap } = call;
   const deadline = now() + budgetMs;
-  const queue = startsOf(home);
+  const queue = await startsOf(fs, home);
   const paths = new Set<string>();
   for (let work = queue.shift(); work !== undefined; work = queue.shift()) {
     if (paths.size >= cap || now() > deadline) return { paths, truncated: true };
