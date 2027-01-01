@@ -62,6 +62,26 @@ export const ReposListResult = z.object({
   repos: z.array(RepoInfo.extend({ setup: RepoSetup })),
 });
 
+/** Params of relay/repos.discover. */
+export const ReposDiscoverParams = Empty;
+/** A git repository found on the machine by looking in the usual places, not registered yet. */
+export const DiscoveredRepo = z.object({
+  path: z.string(),
+  /** The folder's own name. */
+  name: z.string(),
+  /** When `.git/HEAD` (else the folder) last changed, in milliseconds since 1970; for ordering. */
+  modifiedAt: z.number(),
+  /** The relay already has this repository registered. */
+  known: z.boolean(),
+});
+export type DiscoveredRepo = z.infer<typeof DiscoveredRepo>;
+/** Result of relay/repos.discover: newest first; `truncated` when the time or count limit stopped the search. */
+export const ReposDiscoverResult = z.object({
+  repos: z.array(DiscoveredRepo),
+  truncated: z.boolean(),
+});
+export type ReposDiscoverResult = z.infer<typeof ReposDiscoverResult>;
+
 /** Params of relay/repos.setSetup. */
 export const ReposSetSetupParams = z.object({ repoId: RepoId, setup: RepoSetup });
 /** Result of relay/repos.setSetup. */

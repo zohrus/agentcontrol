@@ -22,6 +22,8 @@ export interface AppAccess {
   readonly mockAgent: MockAgent;
   /** The app's data folder: the live UI is `<dataDir>/ui`. */
   readonly dataDir: string;
+  /** The home folder the relay looks for repositories in; empty unless the test fills it. */
+  readonly homeDir: string;
   readonly repoPath: string;
   /** Every session event the live stream has delivered since the test began. */
   readonly streamed: Timeline<SessionEvent>;

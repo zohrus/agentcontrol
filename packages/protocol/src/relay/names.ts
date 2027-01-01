@@ -14,6 +14,7 @@ export const RelayName = {
   workspaceCheck: "relay/workspace.check",
   reposAdd: "relay/repos.add",
   reposList: "relay/repos.list",
+  reposDiscover: "relay/repos.discover",
   reposSetSetup: "relay/repos.setSetup",
   fsTree: "relay/fs.tree",
   fsRead: "relay/fs.read",

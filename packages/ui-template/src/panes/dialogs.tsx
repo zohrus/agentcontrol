@@ -68,6 +68,7 @@ function NewSession({ onStarted, onStartFailed, ...shared }: Shared & Started) {
         });
       }}
       onAddRepository={(path) => controller.addRepository(path, workspaceId)}
+      onDiscover={() => controller.discoverRepositories(workspaceId)}
     />
   );
 }

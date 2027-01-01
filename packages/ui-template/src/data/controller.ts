@@ -18,7 +18,7 @@ import { loadModify, modifyActions } from "./modify-data.ts";
 import { createSelection } from "./selection.ts";
 import { LOCAL_WORKSPACE, type SessionRef } from "./session-ref.ts";
 import { loadSessions } from "./sessions-data.ts";
-import { addRepository, saveSetup } from "./setup-data.ts";
+import { addRepository, discoverRepositories, saveSetup } from "./setup-data.ts";
 import { startSession } from "./start-session.ts";
 import { createStore } from "./store.ts";
 import { loadWorkspaces, workspaceActions } from "./workspaces-data.ts";
@@ -56,6 +56,8 @@ function repositoryActions(ctx: Context) {
   return {
     addRepository: (path: string, workspaceId = LOCAL_WORKSPACE) =>
       attempt(ctx, () => addRepository(ctx, { path, workspaceId })),
+    discoverRepositories: (workspaceId = LOCAL_WORKSPACE) =>
+      discoverRepositories(ctx, { workspaceId }),
     saveSetup: (call: { workspaceId: string; repoId: RepoId; setup: RepoSetup }) =>
       attempt(ctx, () => saveSetup(ctx, call)),
   };

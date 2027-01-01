@@ -134,6 +134,7 @@ function workspaceParts(call: { options: DaemonOptions; hostEnv: HostEnv; repos:
   return {
     repos,
     env: hostEnv,
+    home: configHome(hostEnv),
     normaliserVersion: options.normaliserVersion ?? NORMALISER_VERSION,
     ...reportedIdentity({ options, hostEnv }),
   };

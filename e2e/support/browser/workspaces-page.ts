@@ -84,7 +84,6 @@ function onOtherMachines(page: Page) {
         .getByRole("dialog")
         .getByRole("combobox", { name: /^Workspace/ })
         .selectOption({ label: call.workspace });
-      await dialogs.choosesToAddARepository();
       await dialogs.typesRepositoryFolder(call.repoPath);
       await dialogs.addsTheRepository();
       await dialogs.choosesAgent("Mock agent");

@@ -44,7 +44,6 @@ test(
     // ********************************************************************
     const app = await startAppInBrowser();
     await app.page.opensNewSession();
-    await app.page.choosesToAddARepository();
     await app.page.typesRepositoryFolder(app.repoPath);
     await app.page.addsTheRepository();
 

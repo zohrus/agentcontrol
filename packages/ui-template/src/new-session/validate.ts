@@ -1,8 +1,5 @@
 import type { AgentKind } from "@agentcontrol/protocol";
 
-/** The "Add repository…" choice in the repository picker. */
-export const ADD_REPOSITORY = "__add-repository__";
-
 export type DraftField = "repo" | "branch" | "agent";
 export type Draft = { repoPath: string; baseBranch: string; agent: AgentKind | "" };
 export type DraftErrors = Partial<Record<DraftField, string>>;
@@ -10,10 +7,7 @@ export type DraftErrors = Partial<Record<DraftField, string>>;
 const fields: readonly DraftField[] = ["repo", "branch", "agent"];
 
 function repoError({ repoPath }: Draft): string | undefined {
-  if (repoPath === "") return "Choose a repository to work in.";
-  return repoPath === ADD_REPOSITORY
-    ? "Type the folder of the repository and press Add."
-    : undefined;
+  return repoPath === "" ? "Choose a repository to work in." : undefined;
 }
 
 /** The branch is optional: empty means "the latest trunk on the remote". */

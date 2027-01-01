@@ -46,7 +46,7 @@ test(
 );
 
 test(
-  "choosing to add a repository without adding one is pointed out",
+  "text typed in the repository field that was never picked is not taken as the repository",
   async () => {
     // ********************************************************************
     // ** GIVEN the New session dialog is open
@@ -55,15 +55,15 @@ test(
     await app.page.opensNewSession();
 
     // ********************************************************************
-    // ** WHEN the user picks "Add repository…" and leaves without typing a folder
+    // ** WHEN the user types a folder into the repository field and leaves without picking it
     // ********************************************************************
-    await app.page.choosesToAddARepository();
+    await app.page.typesRepositoryFolder("/some/folder");
     await app.page.leavesRepositoryChoice();
 
     // ********************************************************************
-    // ** THEN the dialog tells the user to type the folder and press Add
+    // ** THEN the dialog still asks for a repository
     // ********************************************************************
-    await expectDialogToShow(app, "Type the folder of the repository and press Add.");
+    await expectDialogToShow(app, "Choose a repository to work in.");
   },
   BROWSER_TEST_TIMEOUT_MS,
 );
@@ -72,12 +72,12 @@ test(
   "adding a folder that is not a git repository is reported and can be dismissed",
   async () => {
     // ********************************************************************
-    // ** GIVEN the New session dialog is open with "Add repository…" chosen
+    // ** GIVEN the New session dialog is open
     // ********************************************************************
     const app = await startAppInBrowser();
 
     // ********************************************************************
-    // ** WHEN the user adds a folder that does not exist
+    // ** WHEN the user types a folder that does not exist and picks Add folder
     // ********************************************************************
     await app.page.triesToAddRepository("/no/such/folder");
 

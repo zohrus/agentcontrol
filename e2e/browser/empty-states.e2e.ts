@@ -1,5 +1,6 @@
 import { afterEach, test } from "bun:test";
 import { expectDialogToShow, expectPageToShow } from "../support/browser/page-expectations.ts";
+import { expectRepositoryFieldToHold } from "../support/browser/repo-picker-expectations.ts";
 import {
   BROWSER_TEST_TIMEOUT_MS,
   startAppInBrowser,
@@ -25,7 +26,7 @@ test(
     // ** THEN the guide's button leads to the dialog where a repository is added
     // ********************************************************************
     await app.page.choosesToAddARepositoryFromTheGuide();
-    await expectDialogToShow(app, "New session", "Add repository…");
+    await expectDialogToShow(app, "New session", "Repository");
   },
   BROWSER_TEST_TIMEOUT_MS,
 );
@@ -49,7 +50,9 @@ test(
     // ********************************************************************
     await expectPageToShow(app, "No sessions yet");
     await app.page.choosesToStartTheFirstSession();
-    await expectDialogToShow(app, "New session", app.repoPath);
+    await expectDialogToShow(app, "New session");
+    // AND the repository field already holds that repository
+    await expectRepositoryFieldToHold(app, app.repoPath);
   },
   BROWSER_TEST_TIMEOUT_MS,
 );

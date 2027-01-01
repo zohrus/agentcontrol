@@ -17,6 +17,9 @@ function repoRoutes(relay: (workspace: string | undefined) => Link) {
     .get("/repos", query, async (c) =>
       c.json(await relay(c.req.valid("query").workspace).call(N.reposList, {})),
     )
+    .get("/repos/discover", query, async (c) =>
+      c.json(await relay(c.req.valid("query").workspace).call(N.reposDiscover, {})),
+    )
     .post("/repos", query, validate("json", ReposAddParams), async (c) =>
       c.json(
         await relay(c.req.valid("query").workspace).call(N.reposAdd, c.req.valid("json")),

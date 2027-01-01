@@ -1,4 +1,4 @@
-import type { AgentKind, RepoInfo } from "@agentcontrol/protocol";
+import type { AgentKind, RepoInfo, ReposDiscoverResult } from "@agentcontrol/protocol";
 
 /** What the user asked for when pressing Start. */
 export type NewSessionRequest = {
@@ -25,7 +25,12 @@ export type NewSessionDialogProps = {
   agents: readonly AgentKind[];
   onStart: (request: NewSessionRequest) => void;
   /**
-   * The user typed a folder path under "Add repository…". The new repo should appear in `repos`;
+   * Looks for git repositories on the chosen workspace's machine. Resolves to undefined when the
+   * search failed; the dialog then offers only the repositories it knows.
+   */
+  onDiscover: () => Promise<ReposDiscoverResult | undefined>;
+  /**
+   * The user picked a repository found on the machine, or typed a folder path to add. The new repo should appear in `repos`;
    * resolves to its path, or to undefined when it could not be added (the user has been told).
    */
   onAddRepository: (path: string) => Promise<string | undefined>;

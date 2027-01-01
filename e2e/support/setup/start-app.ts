@@ -96,7 +96,7 @@ function wiringOf(options: StartOptions) {
 
 /** Starts an app on a fresh data folder with a local git repo and the mock agent. */
 export async function startAppWithLocalWorkspace(options: StartOptions = {}): Promise<RunningApp> {
-  const { dataDir, repoPath, mockAgent, env, host } = await prepareWorkspace(options);
+  const { dataDir, homeDir, repoPath, mockAgent, env, host } = await prepareWorkspace(options);
   if (options.relayStopped) await host.stop();
   const heard = newHeard();
   const ui = uiOf(options);
@@ -106,7 +106,7 @@ export async function startAppWithLocalWorkspace(options: StartOptions = {}): Pr
   let current = await open({ modify: options.modify });
   onTestEnd(() => current.close());
   const access = accessOf({
-    base: { dataDir, mockAgent, repoPath, ...heard },
+    base: { dataDir, homeDir, mockAgent, repoPath, ...heard },
     current: () => current,
   });
   return Object.assign(access, {

@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { onTestEnd } from "./cleanup.ts";
 import { aDataFolder } from "./data-folder.ts";
+import { aHomeFolder } from "./home-folder.ts";
 import { createLocalRepo } from "./local-repo.ts";
 import { createMockAgent, type MockAgent } from "./mock-agent-script.ts";
 import { startRelayHost } from "./relay-host.ts";
@@ -64,7 +65,13 @@ export async function prepareWorkspace(options: WorkspaceOptions) {
   await options.beforeTheAppStarts?.(dataDir);
   const repoPath = await createLocalRepo({ extraFiles: options.repoFiles ?? 0 });
   const mockAgent = await createMockAgent();
-  const env = { ...mockAgentEnvironment(mockAgent), ...options.relayEnv };
+  // The relay looks for repositories in this folder, so no test reads the real home of the machine.
+  const homeDir = options.relayEnv?.["AGENTCONTROL_CONFIG_HOME"] ?? (await aHomeFolder());
+  const env = {
+    AGENTCONTROL_CONFIG_HOME: homeDir,
+    ...mockAgentEnvironment(mockAgent),
+    ...options.relayEnv,
+  };
   const host = await startRelay({ options, dataDir, env, repoPath, mockAgent });
-  return { dataDir, repoPath, mockAgent, env, host };
+  return { dataDir, homeDir, repoPath, mockAgent, env, host };
 }

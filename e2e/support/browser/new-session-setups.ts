@@ -4,7 +4,6 @@ import type { AppInBrowser } from "./start-app-in-browser.ts";
 export async function aFilledInNewSessionDialog(app: AppInBrowser): Promise<void> {
   await app.mockAgent.writeScript();
   await app.page.opensNewSession();
-  await app.page.choosesToAddARepository();
   await app.page.typesRepositoryFolder(app.repoPath);
   await app.page.addsTheRepository();
   await app.page.choosesAgent("Mock agent");

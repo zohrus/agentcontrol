@@ -2,17 +2,24 @@ import { addRepositoryPage } from "./add-repository-page.ts";
 import { messageBoxPage } from "./message-box-page.ts";
 import type { Page } from "./playwright.ts";
 import { textOf } from "./read-text.ts";
+import { repoPickerPage } from "./repo-picker-page.ts";
 
 const dialogOf = (page: Page) => page.getByRole("dialog");
 
 /** What to start a session with, typed into the New session dialog. */
 export type NewSession = { repoPath: string; agent: string; prompt: string; baseBranch?: string };
 
-/** Presses Add and waits until the app has the repository: the dialog then selects it and resets the base branch. */
+const repositoryField = (page: Page) =>
+  dialogOf(page).getByRole("combobox", { name: /^Repository/ });
+
+/** Picks "Add folder" and waits until the app has the repository: the list then closes with it selected. */
 async function addsTheRepository(page: Page): Promise<void> {
-  const dialog = dialogOf(page);
-  await dialog.getByRole("button", { name: "Add", exact: true }).click();
-  await dialog.getByLabel("Repository folder").waitFor({ state: "hidden" });
+  await dialogOf(page)
+    .getByRole("option", { name: /^Add folder/ })
+    .click();
+  await dialogOf(page)
+    .getByRole("combobox", { name: /^Repository/, expanded: false })
+    .waitFor();
 }
 
 /** Opens "Advanced" in the New session dialog, unless it is open already. */
@@ -33,11 +40,7 @@ function newSessionForm(page: Page) {
   const dialog = dialogOf(page);
   return {
     opensNewSession: () => page.getByRole("button", { name: "New session", exact: true }).click(),
-    choosesToAddARepository: () =>
-      dialog
-        .getByRole("combobox", { name: /^Repository/ })
-        .selectOption({ label: "Add repository…" }),
-    typesRepositoryFolder: (folder: string) => dialog.getByLabel("Repository folder").fill(folder),
+    typesRepositoryFolder: (folder: string) => repositoryField(page).fill(folder),
     addsTheRepository: () => addsTheRepository(page),
     choosesAgent: (agent: string) =>
       dialog.getByRole("combobox", { name: /^Agent/ }).selectOption({ label: agent }),
@@ -70,7 +73,6 @@ async function sendsFirstPrompt(page: Page, prompt: string): Promise<void> {
 async function createsSession(page: Page, session: Omit<NewSession, "prompt">): Promise<void> {
   const form = newSessionForm(page);
   await form.opensNewSession();
-  await form.choosesToAddARepository();
   await form.typesRepositoryFolder(session.repoPath);
   await form.addsTheRepository();
   await form.choosesAgent(session.agent);
@@ -82,6 +84,7 @@ async function createsSession(page: Page, session: Omit<NewSession, "prompt">): 
 export function dialogsPage(page: Page) {
   return {
     ...addRepositoryPage(page),
+    ...repoPickerPage(page),
     ...newSessionForm(page),
     ...messageBoxPage(page),
     opensTheAdvancedOptions: () => opensAdvanced(page),

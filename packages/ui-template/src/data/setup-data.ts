@@ -1,4 +1,4 @@
-import type { RepoId, RepoSetup } from "@agentcontrol/sdk";
+import type { RepoId, RepoSetup, ReposDiscoverResult } from "@agentcontrol/sdk";
 import type { Context } from "./context.ts";
 import { LOCAL_WORKSPACE } from "./session-ref.ts";
 
@@ -21,6 +21,16 @@ export async function addRepository(ctx: Context, call: In & { path: string }): 
   const repo = await ctx.client.repos.add(call.path, { workspaceId });
   await loadChoices(ctx, workspaceId);
   return repo.path;
+}
+
+/** The repositories found on the workspace's machine; undefined when the search failed (it is optional help). */
+export function discoverRepositories(
+  ctx: Context,
+  call: In,
+): Promise<ReposDiscoverResult | undefined> {
+  return ctx.client.repos
+    .discover({ workspaceId: call.workspaceId ?? LOCAL_WORKSPACE })
+    .catch(() => undefined);
 }
 
 export async function saveSetup(

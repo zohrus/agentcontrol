@@ -34,7 +34,7 @@ const branchOf = (typed: string): { baseBranch?: string } =>
   typed.trim() === "" ? {} : { baseBranch: typed.trim() };
 
 function NewSessionForm(props: FormProps) {
-  const { repos, agents, workspaceId, onStart, onAddRepository, onOpenChange } = props;
+  const { repos, agents, workspaceId, onStart, onOpenChange } = props;
   const form = useNewSessionDraft({ repos, agents });
   const { agent, repoPath, baseBranch } = form.draft;
   const submit = (event: SyntheticEvent) => {
@@ -45,7 +45,12 @@ function NewSessionForm(props: FormProps) {
   };
   return (
     <form onSubmit={submit} className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
-      <RepoPicker repos={repos} form={form} onAdd={onAddRepository} />
+      <RepoPicker
+        repos={repos}
+        form={form}
+        onAdd={props.onAddRepository}
+        onDiscover={props.onDiscover}
+      />
       <BranchField form={form} trunk={trunkOf(repos, repoPath)} />
       <AgentField form={form} agents={agents} />
       <Footer

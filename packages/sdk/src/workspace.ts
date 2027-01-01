@@ -1,6 +1,7 @@
 import type {
   AgentKind,
   CheckStep,
+  ReposDiscoverResult,
   RepoId,
   RepoInfo,
   RepoSetup,
@@ -28,6 +29,13 @@ export function reposApi(api: Api) {
       const { repos } = await read(api.repos.$get({ query: queryFor(options) }));
       return repos;
     },
+    /**
+     * Looks for git repositories in the usual places on the workspace's machine (`~/code`, `~/dev`,
+     * `~/Desktop`, …), newest first, and says which are registered already. Reads only; the search
+     * stops after about 3 s or 500 repositories and then says `truncated`.
+     */
+    discover: (options: InWorkspace = {}): Promise<ReposDiscoverResult> =>
+      read(api.repos.discover.$get({ query: queryFor(options) })),
     /** Registers a git repo by its absolute path (a path on the workspace's machine). */
     add: (path: string, options: InWorkspace = {}): Promise<RepoInfo> =>
       read(api.repos.$post({ query: queryFor(options), json: { path } })),

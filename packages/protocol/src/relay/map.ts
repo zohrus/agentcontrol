@@ -25,6 +25,7 @@ export const RelayMethods = {
   [N.workspaceCheck]: { params: w.WorkspaceCheckParams, result: w.WorkspaceCheckResult },
   [N.reposAdd]: { params: w.ReposAddParams, result: w.RepoInfo },
   [N.reposList]: { params: w.ReposListParams, result: w.ReposListResult },
+  [N.reposDiscover]: { params: w.ReposDiscoverParams, result: w.ReposDiscoverResult },
   [N.reposSetSetup]: { params: w.ReposSetSetupParams, result: w.ReposSetSetupResult },
   [N.fsTree]: { params: f.FsSessionParams, result: f.FsTreeResult },
   [N.fsRead]: { params: f.FsReadParams, result: f.FsReadResult },

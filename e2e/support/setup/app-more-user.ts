@@ -55,6 +55,7 @@ export function appWorkspaceUserOf(app: AppAccess) {
   return {
     addsTheRepo: () => app.sdk.repos.add(app.repoPath),
     listsTheRepos: () => app.sdk.repos.list(),
+    looksForRepos: () => app.sdk.repos.discover(),
     setsTheRepoSetupScript: async (script: string): Promise<void> => {
       const repo = await app.sdk.repos.add(app.repoPath);
       await app.sdk.repos.setSetup(repo.repoId, { copyFiles: [".env*"], setupScript: script });
