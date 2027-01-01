@@ -16,6 +16,7 @@ export function useListState() {
     close: () => {
       setOpen(false);
       setTyped(undefined);
+      setActive(0);
     },
     onType: (event: ChangeEvent<HTMLInputElement>) => {
       setTyped(event.target.value);

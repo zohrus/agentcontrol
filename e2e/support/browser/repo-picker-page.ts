@@ -21,13 +21,13 @@ export function repoPickerPage(page: Page) {
     matchedText: (): Promise<string[]> => textsOf(dialog.locator("[role=listbox] mark")),
     /** What the field holds. */
     repositoryFieldText: (): Promise<string> => field.inputValue(),
+    /** Everything the open list says, rows and notes alike. */
+    repositoryListText: async (): Promise<string> => (await textsOf(list)).join("\n"),
     /** Whether the list is open. */
     repositoryListIsOpen: async (): Promise<boolean> =>
       (await field.getAttribute("aria-expanded")) === "true",
     /** The quiet line under the field: searching, done, or cut short. */
     repositoryHint: async (): Promise<string> =>
       (await textsOf(dialog.getByRole("status"))).join(" "),
-    choosesWorkspace: (label: string) =>
-      dialog.getByRole("combobox", { name: /^Workspace/ }).selectOption({ label }),
   };
 }

@@ -40,6 +40,8 @@ function newSessionForm(page: Page) {
   const dialog = dialogOf(page);
   return {
     opensNewSession: () => page.getByRole("button", { name: "New session", exact: true }).click(),
+    choosesWorkspace: (label: string) =>
+      dialog.getByRole("combobox", { name: /^Workspace/ }).selectOption({ label }),
     typesRepositoryFolder: (folder: string) => repositoryField(page).fill(folder),
     addsTheRepository: () => addsTheRepository(page),
     choosesAgent: (agent: string) =>

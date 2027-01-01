@@ -106,3 +106,11 @@ export function expectSessionStartedInRepository(app: AppInBrowser, path: string
       : `the sessions are in ${paths.join(", ") || "no repository"}`;
   });
 }
+
+/** The open list itself (not the line under the field) says this. */
+export function expectRepositoryListToSay(app: AppInBrowser, text: string): Promise<void> {
+  return pageEventually(`expected the list to say ${quote(text)}`, async () => {
+    const said = await app.page.repositoryListText();
+    return said.includes(text) ? undefined : `it says ${quote(said)}`;
+  });
+}

@@ -22,6 +22,7 @@ export async function homeWithRepositoriesInPlacesToSkip(home: string): Promise<
   await homeHasAFolderThatLooksLikeARepo(home, "code/dist/copy");
   await homeHasAFolderThatLooksLikeARepo(home, "code/.hidden/secret");
   await homeHasAFolderThatLooksLikeARepo(home, "Library/Caches/clone");
+  await homeHasAFolderThatLooksLikeARepo(home, "Downloads/clone");
   await homeHasAFolderThatLooksLikeARepo(home, "code/a/b/c/d/too-deep");
   await homeHasAFolderThatLooksLikeARepo(home, "random/place/repo");
   await homeHasAPlainFolder(home, "outside/linked-target");

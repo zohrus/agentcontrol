@@ -7,11 +7,15 @@ export type Combo = ReturnType<typeof useRepoCombobox>;
 
 export const optionId = (combo: Combo, index: number): string => `${combo.listId}-${String(index)}`;
 
-function EmptyRow({ query, nothingAtAll }: { query: string; nothingAtAll: boolean }) {
-  const text = nothingAtAll
-    ? "No repositories found yet. Type a folder path to add one."
-    : `No repositories match “${query.trim()}”.`;
-  return <li className="px-2.5 py-2 text-xs text-muted">{text}</li>;
+function emptyText(call: { query: string; searching: boolean }): string {
+  if (call.query.trim() !== "") return `No repositories match “${call.query.trim()}”.`;
+  return call.searching
+    ? "Looking for repositories…"
+    : "No repositories found yet. Type a folder path to add one.";
+}
+
+function EmptyRow(call: { query: string; searching: boolean }) {
+  return <li className="px-2.5 py-2 text-xs text-muted">{emptyText(call)}</li>;
 }
 
 function Rows({ combo }: { combo: Combo }) {
@@ -52,7 +56,7 @@ export function RepoList({ combo, searching }: { combo: Combo; searching: boolea
         event.preventDefault();
       }}
     >
-      {empty && <EmptyRow query={combo.query} nothingAtAll={!searching && combo.query === ""} />}
+      {empty && <EmptyRow query={combo.query} searching={searching} />}
       <Rows combo={combo} />
     </ul>
   );

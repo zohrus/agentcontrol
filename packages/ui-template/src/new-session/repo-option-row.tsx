@@ -67,7 +67,7 @@ export function OptionRow({ row, terms, id, active, onPick, onHover }: RowProps)
       title={title}
       className={rowClass(active)}
       onClick={onPick}
-      onMouseEnter={onHover}
+      onMouseMove={onHover}
     >
       {isAddFolder(row) ? <Folder row={row} /> : <Repository row={row} terms={terms} />}
     </li>

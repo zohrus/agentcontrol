@@ -4,6 +4,7 @@ import { expectDialogToShow } from "../support/browser/page-expectations.ts";
 import {
   expectRepositoryHintToSay,
   expectRepositoryListToOffer,
+  expectRepositoryListToSay,
 } from "../support/browser/repo-picker-expectations.ts";
 import { knownRepoName } from "../support/browser/repo-picker-setups.ts";
 import {
@@ -112,6 +113,30 @@ test(
     // AND when the search ends the found repository is added below it
     relay.answers();
     await expectRepositoryListToOffer(app, [knownRepoName(app), "found-later"]);
+  },
+  BROWSER_TEST_TIMEOUT_MS,
+);
+
+test(
+  "with nothing known yet, the list itself says it is still looking while the search runs",
+  async () => {
+    // ********************************************************************
+    // ** GIVEN an app that knows no repository and a relay slow to search
+    // ********************************************************************
+    const relay = aRelayThatIsSlowToAnswer(RelayName.reposDiscover);
+    const app = await startAppInBrowser({ relayWire: relay.wire });
+    await app.page.opensNewSession();
+
+    // ********************************************************************
+    // ** WHEN the user opens the list before the search has finished
+    // ********************************************************************
+    await app.page.opensTheRepositoryList();
+
+    // ********************************************************************
+    // ** THEN the list says it is looking instead of claiming nothing matches
+    // ********************************************************************
+    await expectRepositoryListToSay(app, "Looking for repositories…");
+    relay.answers();
   },
   BROWSER_TEST_TIMEOUT_MS,
 );

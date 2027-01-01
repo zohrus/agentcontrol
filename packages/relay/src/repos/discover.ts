@@ -43,7 +43,15 @@ const ROOTS = [
   "Desktop",
 ];
 const DEEP = 4;
+/** Also the folders macOS guards with a privacy prompt: the home-level pass must not open them. */
 const SKIPPED = new Set([
+  "Documents",
+  "Downloads",
+  "Pictures",
+  "Movies",
+  "Music",
+  "Public",
+  "Desktop",
   "node_modules",
   "Library",
   ".Trash",
