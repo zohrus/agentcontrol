@@ -1,3 +1,4 @@
+import { RelayName } from "@agentcontrol/protocol";
 import { afterEach, test } from "bun:test";
 import {
   expectDialogToShow,
@@ -19,6 +20,7 @@ import {
   startAppInBrowser,
 } from "../support/browser/start-app-in-browser.ts";
 import { cleanUpAfterTest } from "../support/setup/cleanup.ts";
+import { aRelayThatIsSlowToAnswer } from "../support/setup/slow-relay.ts";
 
 afterEach(cleanUpAfterTest);
 
@@ -120,6 +122,31 @@ test(
     await expectDialogToShow(app, "Add folder", repo);
     await app.page.addsTheRepository();
     await expectRepositoryFieldToHold(app, repo);
+  },
+  BROWSER_TEST_TIMEOUT_MS,
+);
+
+test(
+  "a second pick while the first repository is still being added is ignored",
+  async () => {
+    // ********************************************************************
+    // ** GIVEN two found repositories and a relay slow to register repositories
+    // ********************************************************************
+    const relay = aRelayThatIsSlowToAnswer(RelayName.reposAdd);
+    const app = await startAppInBrowser({ relayWire: relay.wire });
+    const gateway = await aListOfTwoApiRepositories(app);
+
+    // ********************************************************************
+    // ** WHEN the user clicks api-gateway and, before it is added, api-ledger
+    // ********************************************************************
+    await app.page.clicksTheRepositoryRow("api-gateway");
+    await app.page.clicksTheRepositoryRow("api-ledger");
+    relay.answers();
+
+    // ********************************************************************
+    // ** THEN the field holds api-gateway, the first choice
+    // ********************************************************************
+    await expectRepositoryFieldToHold(app, gateway);
   },
   BROWSER_TEST_TIMEOUT_MS,
 );

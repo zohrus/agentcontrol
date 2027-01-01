@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { type KeyboardEvent, useRef } from "react";
 import { onListKey } from "./repo-keys.ts";
 import { isAddFolder, type RepoOption, type Row, rowsFor } from "./repo-options.ts";
 import type { DraftForm } from "./use-draft.ts";
@@ -16,12 +16,20 @@ async function pathFor(row: Row, onAdd: Add): Promise<string | undefined> {
 /** Picks a row: selects its repository in the form (adding it first when needed) and closes the list. */
 function useChoose(call: { form: DraftForm; onAdd: Add; close: () => void }) {
   const { form, onAdd, close } = call;
+  const picking = useRef(false);
   return (row: Row) => {
-    void pathFor(row, onAdd).then((path) => {
-      if (path === undefined) return;
-      form.update({ repoPath: path, branch: undefined });
-      close();
-    });
+    // A second pick while the first repository is still being added would race it.
+    if (picking.current) return;
+    picking.current = true;
+    void pathFor(row, onAdd)
+      .then((path) => {
+        if (path === undefined) return;
+        form.update({ repoPath: path, branch: undefined });
+        close();
+      })
+      .finally(() => {
+        picking.current = false;
+      });
   };
 }
 
